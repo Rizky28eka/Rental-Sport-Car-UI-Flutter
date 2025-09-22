@@ -8,13 +8,13 @@ class CustomText extends StatelessWidget {
   final String? headline;
 
   const CustomText({
-    Key? key,
+    super.key,
     required this.text,
     this.color,
     this.fontSize,
     this.letterSpacing,
     this.headline,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -1,8 +1,12 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'Model/featuredCarModel.dart';
-import 'widgets/calender&TimeWidget.dart';
+import 'Model/historyModel.dart';
+import 'Model/notificationModel.dart';
+import 'history_page.dart';
+import 'widgets/date_time_picker.dart';
 
 class BookCarPage extends StatefulWidget {
   final FeaturedCarsModel items;
@@ -14,10 +18,27 @@ class BookCarPage extends StatefulWidget {
 }
 
 class _BookCarPageState extends State<BookCarPage> {
+  DateTime _pickupDate = DateTime.now();
+  DateTime _dropoffDate = DateTime.now().add(const Duration(days: 1));
+  double _totalPrice = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateTotalPrice();
+  }
+
+  void _calculateTotalPrice() {
+    final difference = _dropoffDate.difference(_pickupDate).inDays;
+    final pricePerDay =
+        double.parse(widget.items.pricePerDay.replaceAll('\$/day', ''));
+    setState(() {
+      _totalPrice = difference * pricePerDay;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    TextEditingController controller = TextEditingController();
-    DateTime? selectedDate = DateTime.now();
     final theme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -32,13 +53,14 @@ class _BookCarPageState extends State<BookCarPage> {
                 width: 100.w,
                 decoration: const BoxDecoration(
                   image: DecorationImage(
-                      image: AssetImage('assets/img/next bg.png'),
-                      fit: BoxFit.fill),
+                    image: AssetImage('assets/img/next bg.png'),
+                    fit: BoxFit.fill,
+                  ),
                 ),
                 child: Column(
                   children: [
                     SizedBox(
-                      height: 0.h,
+                      height: 5.h,
                     ),
                     Row(
                       children: [
@@ -54,37 +76,8 @@ class _BookCarPageState extends State<BookCarPage> {
                             size: 24.sp,
                           ),
                         ),
-                        SizedBox(
-                          width: 2.w,
-                        ),
-                        SizedBox(
-                          height: 5.h,
-                        ),
                       ],
                     ),
-                    SizedBox(
-                      height: 2.h,
-                    ),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 70.w,
-                        ),
-                        Container(
-                          height: 8.h,
-                          width: 17.w,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: const Color.fromARGB(255, 109, 109, 109),
-                                width: 1.2),
-                            shape: BoxShape.circle,
-                            image: const DecorationImage(
-                                image: AssetImage('assets/img/profile.jpg'),
-                                fit: BoxFit.cover),
-                          ),
-                        ),
-                      ],
-                    )
                   ],
                 ),
               ),
@@ -97,12 +90,13 @@ class _BookCarPageState extends State<BookCarPage> {
                   width: 100.w,
                   decoration: const BoxDecoration(
                     borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(40),
-                        topRight: Radius.circular(45)),
+                      topLeft: Radius.circular(40),
+                      topRight: Radius.circular(45),
+                    ),
                     color: Color.fromARGB(255, 22, 21, 21),
                   ),
                   child: Padding(
-                    padding: EdgeInsets.only(left: 5.w, right: 5.w),
+                    padding: EdgeInsets.symmetric(horizontal: 5.w),
                     child: SlideInUp(
                       duration: const Duration(milliseconds: 1800),
                       delay: const Duration(milliseconds: 100),
@@ -136,59 +130,15 @@ class _BookCarPageState extends State<BookCarPage> {
                           SizedBox(
                             height: 4.h,
                           ),
-                          Container(
-                            height: 8.h,
-                            width: 100.w,
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: const Color.fromARGB(255, 37, 53, 61)),
-                            child: ListTile(
-                              leading: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Image.asset(
-                                  'assets/icons/location.png',
-                                  height: 3.h,
-                                  color: Colors.amber,
-                                ),
-                              ),
-                              title: Padding(
-                                padding:
-                                    EdgeInsets.only(left: 4.w, bottom: 0.5.h),
-                                child: Text(
-                                  'Pickup Location',
-                                  style: theme.titleLarge!.copyWith(
-                                      color: const Color.fromARGB(
-                                          255, 214, 214, 214),
-                                      fontSize: 17.5.sp,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1),
-                                ),
-                              ),
-                              subtitle: Padding(
-                                padding: EdgeInsets.only(left: 4.w),
-                                child: Text(
-                                  'Bekasi, Bekasi planet',
-                                  style: theme.displayLarge!.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 17.5.sp,
-                                      letterSpacing: 0.5),
-                                ),
-                              ),
-                            ),
+                          DateTimePicker(
+                            onDateTimeChanged: (pickup, dropoff) {
+                              setState(() {
+                                _pickupDate = pickup;
+                                _dropoffDate = dropoff;
+                                _calculateTotalPrice();
+                              });
+                            },
                           ),
-                          SizedBox(
-                            height: 4.h,
-                          ),
-                          const CalenderandTimeWidget(
-                              calender: 'Pick-up-Date', time: 'Pick up Time'),
-                          SizedBox(
-                            height: 2.h,
-                          ),
-                          SizedBox(
-                            height: 1.h,
-                          ),
-                          const CalenderandTimeWidget(
-                              calender: 'Drop off Date', time: 'Drop off Time'),
                           SizedBox(
                             height: 8.h,
                           ),
@@ -196,20 +146,115 @@ class _BookCarPageState extends State<BookCarPage> {
                             padding: EdgeInsets.only(bottom: 9.h),
                             child: FadeInLeft(
                               delay: const Duration(milliseconds: 500),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: Colors.orange,
-                                ),
-                                child: Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(17.0),
-                                    child: Text(
-                                      'Proceed to Payment',
-                                      style: theme.headlineMedium!.copyWith(
-                                        fontSize: 18.sp,
-                                        color: const Color.fromARGB(
-                                            255, 53, 53, 53),
+                              child: InkWell(
+                                onTap: () {
+                                  if (widget.items.isAvailable) {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text('Confirm Booking'),
+                                        content: Text(
+                                            'Are you sure you want to book ${widget.items.carName}?'),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                            },
+                                            child: const Text('Cancel'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () {
+                                              setState(() {
+                                                FeaturedCarsModel
+                                                    .featuredCarList[
+                                                        widget.index] =
+                                                    FeaturedCarsModel(
+                                                  carName: widget.items.carName,
+                                                  img: widget.items.img,
+                                                  pricePerDay:
+                                                      widget.items.pricePerDay,
+                                                  price: widget.items.price,
+                                                  isAvailable: false,
+                                                  carParts:
+                                                      widget.items.carParts,
+                                                );
+                                              });
+
+                                              HistoryModel.historyList.add(
+                                                HistoryModel(
+                                                  carName: widget.items.carName,
+                                                  img: widget.items.img,
+                                                  pricePerDay:
+                                                      widget.items.pricePerDay,
+                                                  bookingDate:
+                                                      '${DateFormat('dd MMM').format(_pickupDate)} - ${DateFormat('dd MMM yyyy').format(_dropoffDate)}',
+                                                  status: 'Upcoming',
+                                                  statusColor: Colors.blue,
+                                                ),
+                                              );
+                                              NotificationModel
+                                                  .notificationList
+                                                  .add(
+                                                NotificationModel(
+                                                  title:
+                                                      'Booking Confirmed!',
+                                                  message:
+                                                      'Your booking for ${widget.items.carName} has been confirmed.',
+                                                  time: 'Just now',
+                                                ),
+                                              );
+                                              Navigator.pushAndRemoveUntil(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      const HistoryPage(),
+                                                ),
+                                                (route) => false,
+                                              );
+                                            },
+                                            child: const Text('Confirm'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  } else {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text('Car Not Available'),
+                                        content: Text(
+                                            'Sorry, ${widget.items.carName} is already booked.'),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                            },
+                                            child: const Text('OK'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: widget.items.isAvailable
+                                        ? Colors.orange
+                                        : Colors.grey,
+                                  ),
+                                  child: Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(17.0),
+                                      child: Text(
+                                        widget.items.isAvailable
+                                            ? 'Proceed to Payment (${_totalPrice.toStringAsFixed(2)})'
+                                            : 'Booked',
+                                        style: theme.headlineMedium!.copyWith(
+                                          fontSize: 18.sp,
+                                          color: const Color.fromARGB(
+                                              255, 53, 53, 53),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -224,36 +269,18 @@ class _BookCarPageState extends State<BookCarPage> {
                 ),
               ),
             ),
-            widget.index == 0
-                ? Positioned(
-                    top: 20.h,
-                    left: 9.w,
-                    right: 8.w,
-                    child: SlideInRight(
-                      duration: const Duration(milliseconds: 1800),
-                      delay: const Duration(milliseconds: 100),
-                      child: Container(
-                        height: 25.h,
-                        width: 100.w,
-                        decoration: const BoxDecoration(
-                            image: DecorationImage(
-                          image: AssetImage('assets/img/bookCarImg.png'),
-                        )),
-                      ),
-                    ),
-                  )
-                : Positioned(
-                    top: 18.h,
-                    child: Container(
-                      height: 25.h,
-                      width: 100.w,
-                      decoration: BoxDecoration(
-                          //  color: Colors.teal,
-                          image: DecorationImage(
-                              image: AssetImage(widget.items.img),
-                              fit: BoxFit.fill)),
-                    ),
-                  )
+            Positioned(
+              top: 18.h,
+              child: Hero(
+                tag: widget.items.carName,
+                child: Image.asset(
+                  widget.items.img,
+                  height: 25.h,
+                  width: 100.w,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
           ],
         ),
       ),

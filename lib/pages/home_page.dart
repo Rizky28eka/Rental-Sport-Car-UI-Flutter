@@ -1,12 +1,69 @@
 import 'package:animate_do/animate_do.dart';
-
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-
+import 'Model/featuredCarModel.dart';
+import 'filter_page.dart';
 import 'widgets/CarsWidget.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final _searchController = TextEditingController();
+  List<FeaturedCarsModel> _filteredCars = [];
+  String? _selectedBrand;
+  RangeValues? _selectedPriceRange;
+  bool? _isAvailable;
+
+  @override
+  void initState() {
+    super.initState();
+    _filteredCars = FeaturedCarsModel.featuredCarList;
+    _searchController.addListener(_filterCars);
+  }
+
+  void _filterCars() {
+    String query = _searchController.text.toLowerCase();
+    setState(() {
+      _filteredCars = FeaturedCarsModel.featuredCarList.where((car) {
+        final brandMatches = _selectedBrand == null ||
+            _selectedBrand == 'All' ||
+            car.carName.toLowerCase().contains(_selectedBrand!.toLowerCase());
+        final searchMatches = car.carName.toLowerCase().contains(query);
+        final priceMatches = _selectedPriceRange == null ||
+            (car.price >= _selectedPriceRange!.start &&
+                car.price <= _selectedPriceRange!.end);
+        final availabilityMatches =
+            _isAvailable == null || !_isAvailable! || car.isAvailable;
+
+        return brandMatches &&
+            searchMatches &&
+            priceMatches &&
+            availabilityMatches;
+      }).toList();
+    });
+  }
+
+  void _selectBrand(String brand) {
+    setState(() {
+      if (_selectedBrand == brand) {
+        _selectedBrand = null; // Deselect if the same brand is tapped again
+      } else {
+        _selectedBrand = brand;
+      }
+      _filterCars();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +80,6 @@ class HomePage extends StatelessWidget {
             child: Text(
               'Your Location',
               style: theme.displayLarge!.copyWith(
-                color: const Color.fromARGB(255, 101, 101, 101),
                 fontWeight: FontWeight.w200,
                 fontSize: 17.sp,
               ),
@@ -61,7 +117,6 @@ class HomePage extends StatelessWidget {
                       child: Text(
                         'Bekasi, Bekasi Planet',
                         style: theme.titleLarge!.copyWith(
-                          color: Colors.black,
                           fontWeight: FontWeight.w900,
                           fontSize: 22.5.sp,
                         ),
@@ -101,7 +156,6 @@ class HomePage extends StatelessWidget {
             child: Text(
               'Search Your Dream\nSuper Car to Ride',
               style: theme.headlineMedium!.copyWith(
-                  color: Colors.black,
                   fontWeight: FontWeight.w900,
                   fontSize: 20.sp,
                   letterSpacing: 1.2),
@@ -117,6 +171,7 @@ class HomePage extends StatelessWidget {
                 Expanded(
                   flex: 5,
                   child: TextField(
+                    controller: _searchController,
                     decoration: InputDecoration(
                       hintText: 'Search Your Dream Car',
                       hintStyle: TextStyle(
@@ -152,18 +207,37 @@ class HomePage extends StatelessWidget {
                 SizedBox(
                   width: 3.5.w,
                 ),
-                Container(
-                  height: 7.2.h,
-                  width: 15.w,
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 255, 164, 7),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14.0),
-                    child: Image.asset(
-                      'assets/icons/filter1.png',
-                      height: 1.h.h,
+                InkWell(
+                  onTap: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const FilterPage(),
+                      ),
+                    );
+
+                    if (result != null) {
+                      setState(() {
+                        _selectedBrand = result['brand'];
+                        _selectedPriceRange = result['priceRange'];
+                        _isAvailable = result['isAvailable'];
+                        _filterCars();
+                      });
+                    }
+                  },
+                  child: Container(
+                    height: 7.2.h,
+                    width: 15.w,
+                    decoration: BoxDecoration(
+                      color: const Color.fromARGB(255, 255, 164, 7),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14.0),
+                      child: Image.asset(
+                        'assets/icons/filter1.png',
+                        height: 1.h.h,
+                      ),
                     ),
                   ),
                 ),
@@ -173,7 +247,7 @@ class HomePage extends StatelessWidget {
           SizedBox(
             height: 2.h,
           ),
-          const CarsWidget(),
+          CarsWidget(cars: _filteredCars, onBrandSelected: _selectBrand),
         ],
       ),
     );

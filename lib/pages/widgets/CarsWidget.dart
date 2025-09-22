@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../Model/featuredCarModel.dart';
+import '../all_brands_page.dart';
+import '../all_featured_cars_page.dart';
 import 'featuredCarsWidget.dart';
 
 class CarsWidget extends StatelessWidget {
-  const CarsWidget({super.key});
+  final List<FeaturedCarsModel> cars;
+  final Function(String)? onBrandSelected;
+  const CarsWidget({super.key, required this.cars, this.onBrandSelected});
 
   @override
   Widget build(BuildContext context) {
@@ -36,195 +40,199 @@ class CarsWidget extends StatelessWidget {
             SizedBox(
               height: 3.h,
             ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w),
-              child: Row(
-                children: [
-                  Text(
-                    'Top Brands',
-                    style: theme.headlineMedium!.copyWith(
-                        letterSpacing: 0.8,
-                        color: Colors.white,
-                        fontSize: 21.sp),
-                  ),
-                  const Spacer(),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 53, 53, 53),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                          left: 4.w, right: 2.w, top: 0.5.h, bottom: 0.5.h),
-                      child: Row(
-                        children: [
-                          const Text(
-                            'More',
-                            style: TextStyle(
-                                color: Colors.amber,
-                                letterSpacing: 1,
-                                fontWeight: FontWeight.w700),
-                          ),
-                          SizedBox(
-                            width: 0.5.w,
-                          ),
-                          const Icon(
-                            Icons.keyboard_arrow_right,
-                            color: Colors.amber,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 3.h,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w),
-              child: Row(
-                children: [
-                  Container(
-                    height: 12.h,
-                    width: 26.w,
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color.fromARGB(255, 56, 57, 58)),
-                    child: Center(
-                        child: Image.asset(
-                      'assets/icons/logo1.png',
-                      height: 7.h,
-                    )),
-                  ),
-                  Container(
-                    height: 12.h,
-                    margin: EdgeInsets.symmetric(horizontal: 5.w),
-                    width: 26.w,
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color.fromARGB(255, 56, 57, 58)),
-                    child: Center(
-                        child: Image.asset(
-                      'assets/icons/merc.png',
-                      height: 7.h,
-                    )),
-                  ),
-                  Container(
-                    height: 12.h,
-                    width: 26.w,
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color.fromARGB(255, 56, 57, 58)),
-                    child: Center(
-                        child: Image.asset(
-                      'assets/icons/lambo.png',
-                      height: 7.h,
-                    )),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 3.h,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w),
-              child: Row(
-                children: [
-                  Text(
-                    'Featured',
-                    style: theme.headlineMedium!
-                        .copyWith(color: Colors.white, fontSize: 21.sp),
-                  ),
-                  const Spacer(),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: const Color.fromARGB(255, 56, 57, 58),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                          left: 4.w, right: 2.w, top: 0.5.h, bottom: 0.5.h),
-                      child: Row(
-                        children: [
-                          const Text(
-                            'More',
-                            style: TextStyle(
-                                color: Colors.amber,
-                                letterSpacing: 1,
-                                fontWeight: FontWeight.w700),
-                          ),
-                          SizedBox(
-                            width: 0.5.w,
-                          ),
-                          const Icon(
-                            Icons.keyboard_arrow_right,
-                            color: Colors.amber,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 3.h,
-            ),
-            Padding(
-              padding: EdgeInsets.only(left: 5.w),
-              child: SizedBox(
-                height: 18.h,
-                child: ListView.builder(
-                  physics: const BouncingScrollPhysics(),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: FeaturedCarsModel.featuredCarList.length,
-                  itemBuilder: (context, index) {
-                    final items = FeaturedCarsModel.featuredCarList[index];
-                    return FeaturedCarsWidget(
-                      index: index,
-                      items: items,
-                    );
-                  },
-                ),
-              ),
-            ),
-            const Spacer(),
-            Container(
-              height: 8.h,
-              width: double.infinity,
-              color: const Color.fromARGB(255, 56, 57, 58),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
                   children: [
-                    Image.asset(
-                      'assets/icons/home.png',
-                      color: Colors.amber,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6.w),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Top Brands',
+                            style: theme.headlineMedium!.copyWith(
+                                letterSpacing: 0.8,
+                                color: Colors.white,
+                                fontSize: 21.sp),
+                          ),
+                          const Spacer(),
+                          InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const AllBrandsPage(),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: const Color.fromARGB(255, 53, 53, 53),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                    left: 4.w, right: 2.w, top: 0.5.h, bottom: 0.5.h),
+                                child: Row(
+                                  children: [
+                                    const Text(
+                                      'More',
+                                      style: TextStyle(
+                                          color: Colors.amber,
+                                          letterSpacing: 1,
+                                          fontWeight: FontWeight.w700),
+                                    ),
+                                    SizedBox(
+                                      width: 0.5.w,
+                                    ),
+                                    const Icon(
+                                      Icons.keyboard_arrow_right,
+                                      color: Colors.amber,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
                       height: 3.h,
                     ),
-                    Image.asset(
-                      'assets/icons/bookmark.png',
-                      color: Colors.grey,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6.w),
+                      child: Row(
+                        children: [
+                          InkWell(
+                            onTap: () => onBrandSelected?.call('BMW'),
+                            child: Container(
+                              height: 12.h,
+                              width: 26.w,
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: const Color.fromARGB(255, 56, 57, 58)),
+                              child: Center(
+                                  child: Image.asset(
+                                'assets/icons/logo1.png',
+                                height: 7.h,
+                              )),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => onBrandSelected?.call('Mercedes'),
+                            child: Container(
+                              height: 12.h,
+                              margin: EdgeInsets.symmetric(horizontal: 5.w),
+                              width: 26.w,
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: const Color.fromARGB(255, 56, 57, 58)),
+                              child: Center(
+                                  child: Image.asset(
+                                'assets/icons/merc.png',
+                                height: 7.h,
+                              )),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => onBrandSelected?.call('Lamborghini'),
+                            child: Container(
+                              height: 12.h,
+                              width: 26.w,
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: const Color.fromARGB(255, 56, 57, 58)),
+                              child: Center(
+                                  child: Image.asset(
+                                'assets/icons/lambo.png',
+                                height: 7.h,
+                              )),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
                       height: 3.h,
                     ),
-                    Icon(
-                      Icons.notifications,
-                      color: Colors.grey,
-                      size: 23.sp,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6.w),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Featured',
+                            style: theme.headlineMedium!
+                                .copyWith(color: Colors.white, fontSize: 21.sp),
+                          ),
+                          const Spacer(),
+                          InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const AllFeaturedCarsPage(),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: const Color.fromARGB(255, 56, 57, 58),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                    left: 4.w, right: 2.w, top: 0.5.h, bottom: 0.5.h),
+                                child: Row(
+                                  children: [
+                                    const Text(
+                                      'More',
+                                      style: TextStyle(
+                                          color: Colors.amber,
+                                          letterSpacing: 1,
+                                          fontWeight: FontWeight.w700),
+                                    ),
+                                    SizedBox(
+                                      width: 0.5.w,
+                                    ),
+                                    const Icon(
+                                      Icons.keyboard_arrow_right,
+                                      color: Colors.amber,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    Icon(
-                      Icons.person,
-                      color: Colors.grey,
-                      size: 24.sp,
+                    SizedBox(
+                      height: 3.h,
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(left: 5.w),
+                      child: SizedBox(
+                        height: 18.h,
+                        child: ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: cars.length,
+                          itemBuilder: (context, index) {
+                            final items = cars[index];
+                            return FeaturedCarsWidget(
+                              index: index,
+                              items: items,
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-            )
+            ),
           ],
         ),
       ),

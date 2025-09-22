@@ -5,9 +5,8 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'constants.dart';
 
 ThemeData lightThemeData(BuildContext context) {
-  final theme = Theme.of(context).textTheme;
   return ThemeData.light().copyWith(
-    textTheme: GoogleFonts.interTextTheme(theme)
+    textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme)
         .apply(bodyColor: kContentColorLightTheme)
         .copyWith(
           displayLarge: GoogleFonts.ptSans(
@@ -49,13 +48,33 @@ ThemeData darkThemeData(BuildContext context) {
     textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme)
         .apply(bodyColor: kContentColorDarkTheme)
         .copyWith(
-          displayLarge: const TextStyle(
-            fontSize: 24,
+          displayLarge: GoogleFonts.ptSans(
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
             color: kContentColorDarkTheme,
           ),
-          displayMedium: const TextStyle(
-            fontSize: 18,
+          displayMedium: GoogleFonts.roboto(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.normal,
+            color: kContentColorDarkTheme,
+          ),
+          displaySmall: GoogleFonts.poppins(
+            fontSize: 22.sp,
+            fontWeight: FontWeight.normal,
+            color: kContentColorDarkTheme,
+          ),
+          headlineMedium: GoogleFonts.montserrat(
+            fontSize: 22.sp,
+            fontWeight: FontWeight.w700,
+            color: kContentColorDarkTheme,
+          ),
+          headlineSmall: GoogleFonts.concertOne(
+            fontSize: 22.sp,
+            fontWeight: FontWeight.normal,
+            color: kContentColorDarkTheme,
+          ),
+          titleLarge: GoogleFonts.barlowCondensed(
+            fontSize: 22.sp,
             fontWeight: FontWeight.normal,
             color: kContentColorDarkTheme,
           ),
